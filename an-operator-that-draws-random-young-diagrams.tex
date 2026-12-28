@@ -1,0 +1,982 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,graphicx,xcolor}
+\usepackage[section]{placeins}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{decorations.pathreplacing}
+\pgfplotsset{compat=1.16}
+\usepackage[font=small,margin=1em]{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+\usepackage{longtable}
+\usepackage{array}
+\hypersetup{pdftitle={An operator that draws random Young diagrams},pdfauthor={Yitzchak Shmalo}}
+\graphicspath{{figures/}}
+\emergencystretch=1em
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\mathrm{Var}\,}
+
+\title{\LARGE\bfseries An operator that draws random Young diagrams}
+\author{Yitzchak Shmalo\thanks{Einstein Institute of Mathematics and the Rachel and Selim Benin School of
+Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research
+partnership with Axia (BRAG Research Partnership).}}
+\date{26 December 2026}
+
+\pagestyle{plain}
+\tikzset{every node/.append style={text=black}}
+\ifdefined\pdflinkmargin\pdflinkmargin=0pt\relax\fi
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Flip every spin on the left half of a quantum Ising chain, run the chain forward, flip the half back and run it
+backward. At the critical point the weights of the Pauli strings of the resulting operator are the Poissonized
+Plancherel measure on Young diagrams, with mean size $4t^2$. So the right end of a string is the length of the longest
+increasing subsequence of a random permutation, and the light cone is the third order transition of the
+Gross--Witten--Wadia model. Longer range couplings give squared Schur polynomials, and couplings away from the critical
+point give two Tracy--Widom variables. For noisy couplings the edge of one realisation is that of the symmetric
+exclusion process, and the number of particles beyond $r$ has, for real noise and $r$ of order
+the spread of the walk, Gaussian fluctuations over the noise, with variance
+$e^{-r^2/\sigma^2}/2\pi$, where $\sigma^2/2$ is the noise rate times the time.
+\end{abstract}
+
+\section{Introduction}\label{sec:auto5}
+How an operator spreads under the dynamics of a many-body system has become a standard way to ask how fast
+information is scrambled \cite{SS,NVH,vKRPS}. One writes $A(t)$ as a combination of Pauli strings and asks how the
+squared coefficients, which add up to one, are distributed over strings. In a few models the average of this
+distribution over random couplings obeys a classical stochastic process \cite{NVH,vKRPS,DHRM}. Exact descriptions for
+a fixed Hamiltonian and a fixed time are rare.
+
+This paper gives one, for the disorder operator of the Ising chain. The answer is an object that mathematicians have
+studied for half a century. A Young diagram is a left-justified pile of boxes with rows of lengths
+$\lambda_1\ge\lambda_2\ge\cdots$. The Plancherel measure gives the diagram $\lambda$ with $N$ boxes the probability
+$(\dim\lambda)^2/N!$, where $\dim\lambda$ counts the ways of filling it with $1,\dots,N$ so that rows and columns
+increase. It is the law of the shape attached to a uniformly random permutation by the Robinson--Schensted
+correspondence, and the length of its first row is the length of the longest increasing subsequence of the
+permutation. Its large size behaviour is the subject of the theorems of Logan and Shepp, Vershik and Kerov, and Baik,
+Deift and Johansson \cite{LS,VK,BDJ,Romik}. We show that the Pauli strings of $A(t)$ are these diagrams, with the number of boxes drawn from a Poisson distribution of mean $4t^2$ (\cref{thm:plancherel}).
+
+\input{figs/protocol}
+
+The operator is drawn in \cref{fig:protocol}. The mechanism is short. In the Jordan--Wigner description the disorder operator is the product of all Majorana
+operators on a half line. Its time evolution is therefore a Slater determinant, and the squared coefficient of a string
+is the probability of finding free fermions, released from a filled half line, in a particular configuration. Most of
+the ingredients are known. That a string operator becomes a domain wall in the space of operators is the point of view
+of \cite{PP,PP2}. Fermions released from a step are the standard model of a quantum front \cite{ARRS,ER}, and for them
+the links with the Plancherel measure, with the Gross--Witten model and with large deviations of the current are known
+\cite{BOO,Okounkov,PGT,Ste,MNS}. What we add is that these probabilities are the squared coefficients of an operator,
+and what follows from that away from the critical point, with longer range couplings, with noise and with disorder.
+
+For noisy couplings it is known that averages over the noise follow exclusion processes \cite{DHRM,BJ}, and McCulloch
+\cite{McC} showed that the charge transferred in a single realisation follows the classical process to leading order.
+For second moments, Bernard, Essler, Hruza and Medenjak \cite{BEHM} derived, in a formal continuum limit, that
+the mean square coherences obey a diffusion equation driven along the diagonal by the density gradient, and that
+connected correlations of densities are of second order in the lattice spacing. What these correlations add up to
+over a diffusive length, and the law of the sum, are the subject of \cref{thm:cov,thm:gauss}.
+None of these says where the last factor of a string sits in a given realisation. \Cref{thm:quenched} does, and what it needs
+is one second moment of the correlation matrix $X$ of the fermions, restricted to the labels beyond $r$:
+$\E\,\mathrm{tr}\,X_{>r}^2\to0$ at the front. The same quantities give the size of the difference. Let $T=\mathrm{tr}\,X_{>r}$
+be the number of particles beyond $r$ as computed by one realisation, and $\sigma^2/2$ the noise rate times the time.
+
+\begin{theorem}[\cref{thm:var}, informally]
+The variance of $T$ over the noise is $(1+o(1))\,e^{-r^2/\sigma^2}/2\pi$, uniformly for $-C\sigma\le r\le\sigma^{11/10}$,
+and half of that for complex noise.
+\end{theorem}
+
+\Cref{thm:cov} gives the covariance of the numbers beyond any two positions of order $\sigma$, in closed form, and
+\cref{thm:gauss} shows that the fluctuations are Gaussian, for real noise and for the quantum symmetric exclusion
+process.
+
+Thus the variance in the middle of the chain does not grow with time, while the mean of $T$ grows like $\sigma$.
+
+One difference from the dynamics of states is worth saying at once. Near the front between two Ising chains that are
+joined at time zero one Airy kernel appears \cite{PG}. For the operator there are two away from the critical point. The
+fermions here live in the space of operators, with one complex fermion for each Majorana label, twice as many as the
+chain itself has, and both bands of the one-particle matrix carry right movers of top speed.
+
+\Cref{sec:setup} defines the operator, and \cref{sec:strings} turns its weights into fermion probabilities. The
+critical chain is treated in \cref{sec:critical} and longer range couplings in \cref{sec:schur}. \Cref{sec:off} is
+about the chain away from the critical point, \cref{sec:noise} about noise and disorder, and \cref{sec:measure} about
+measurements.
+
+\section{The chain and the operator}\label{sec:setup}
+This section fixes the chain, the operator and the way its strings are written.
+\leavevmode\phantomsection\label{nt:H}Let
+\begin{equation}\label{eq:H}
+ H(t)=-\sum_j\bigl(J_j(t)\,\sigma^z_j\sigma^z_{j+1}+h_j(t)\,\sigma^x_j\bigr)
+\end{equation}
+on a chain of sites $j=-L+1,\dots,L$, with real couplings that may depend on time. \leavevmode\phantomsection\label{nt:U}Let $U$ be the unitary it generates
+from time $0$ to time $t$. The \emph{disorder operator} $\Omega=\prod_{j\le0}\sigma^x_j$ flips the left half. Let
+\[
+ A(t)=\Omega\,U^\dagger\,\Omega\,U .
+\]
+For a time independent $H$ this is $\Omega\,e^{iHt}\,\Omega\,e^{-iHt}$. If $H$ commuted with $\Omega$ we would have
+$A(t)=1$; it does not, because $\Omega$ changes the sign of the one coupling between sites $0$ and $1$. So $A(t)$
+records how far the effect of that one change has travelled.
+
+\leavevmode\phantomsection\label{nt:gam}Each site carries two Majorana operators,
+\[
+ \gamma_{2j-1}=\Bigl(\prod_{i<j}\sigma^x_i\Bigr)\sigma^z_j,\qquad
+ \gamma_{2j}=\Bigl(\prod_{i<j}\sigma^x_i\Bigr)\sigma^y_j ,
+\]
+with $\gamma_m^2=1$ and $\gamma_m\gamma_n=-\gamma_n\gamma_m$ for $m\ne n$. \leavevmode\phantomsection\label{nt:S}Then $\sigma^x_j$ is a multiple of
+$\gamma_{2j-1}\gamma_{2j}$ and $\sigma^z_j\sigma^z_{j+1}$ of $\gamma_{2j}\gamma_{2j+1}$, so $H(t)$ is quadratic with
+nearest neighbour terms, and
+\begin{equation}\label{eq:S}
+ U^\dagger\gamma_nU=\sum_mS_{nm}\gamma_m
+\end{equation}
+with a real orthogonal matrix $S$. The labels are drawn in \cref{fig:labels}. For a set $M$ of labels let $\gamma_M$ be the product of the $\gamma_m$, $m\in M$,
+in increasing order. The $\gamma_M$ are, up to phases, the Pauli strings, so $A(t)=\sum_Mc_M\,\gamma_{M}$ with
+$\sum_M|c_M|^2=1$. The number $|c_M|^2$ is the \emph{weight} of the string.
+
+\input{figs/labels}
+
+\section{Strings are fermion configurations}\label{sec:strings}
+\leavevmode\phantomsection\label{nt:N}Let $\mathsf N=\{m\le0\}$ be the labels of the left half. Then $\Omega$ is a multiple of $\gamma_{\mathsf N}$. Let
+$M\,\triangle\,\mathsf N$ be the set of labels in exactly one of $M$ and $\mathsf N$.
+
+\begin{theorem}\label{thm:slater}
+The weight of the string $\gamma_{M\triangle\mathsf N}$ in $A(t)$ is $\bigl|\det(S_{nm})_{n\in\mathsf N,\,m\in M}\bigr|^2$
+if $M$ has as many elements as $\mathsf N$, and zero otherwise.
+\end{theorem}
+
+The determinant squared is the probability that fermions which start on the sites $\mathsf N$ of an infinite line,
+and move with the one-particle propagator $S^{\mathsf T}$, are found on the sites $M$. So the weight of a string is
+the probability of a configuration of fermions. A \emph{particle}, a member of $M$ with $m>0$, is a Majorana factor of
+the string on the right of the cut; a \emph{hole}, a label $m\le0$ missing from $M$, is a factor on the left. \Cref{fig:configuration} shows an example.
+
+\begin{proof}[Proof of Theorem~\ref{thm:slater}]
+By \eqref{eq:S}, $U^\dagger\Omega U$ is a multiple of the ordered product of the operators
+$\sum_mS_{nm}\gamma_m$, $n\in\mathsf N$. The rows of $S$ are orthonormal, so these operators anticommute with each
+other, and the product is the exterior product of the rows: it equals $\sum_{M}\det(S_{nm})_{n\in\mathsf N,m\in M}\,
+\gamma_M$, the sum over sets $M$ with $|\mathsf N|$ elements. Multiplying on the left by $\gamma_{\mathsf N}$ turns
+$\gamma_M$ into a multiple of $\gamma_{M\triangle\mathsf N}$.
+\end{proof}
+
+\Cref{thm:slater} was checked against exact evolution of four spins under a random circuit, on all $256$ strings.
+
+\input{figs/configuration}
+
+\subsection{The size on any graph}\label{sec:auto4}
+\leavevmode\phantomsection\label{nt:R}Nothing in the proof of \cref{thm:slater} used the line. Let $H$ be any Hamiltonian quadratic in finitely many
+Majoranas, placed on any graph, let $R$ be any set of them, and let $A(t)=\gamma_R^\dagger U^\dagger\gamma_RU$. The
+\emph{size} of a string is its number of Majorana factors.
+
+\begin{theorem}\label{thm:coins}
+Draw a string with its weight in $A(t)$. Half its size has the law of a sum of independent variables that are $1$ with
+probability $\kappa_i$ and $0$ otherwise, where the $\kappa_i$ are the eigenvalues of
+$K=1_{R^c}\,S^{\mathsf T}1_R\,S\,1_{R^c}$.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:coins}]
+The configuration $M$ of \cref{thm:slater}, with $\mathsf N$ replaced by $R$, has as many particles outside $R$ as
+holes inside, so half the size of $\gamma_{M\triangle R}$ is the number of particles outside $R$. These particles form
+a determinantal process with the Hermitian kernel $K$, whose eigenvalues lie in $[0,1]$, and the number of points of
+such a process is a sum of independent indicators with these probabilities \cite{HKPV}.
+\end{proof}
+
+So the generating function of the size is the determinant of Levitov and Lesovik for the charge that leaves $R$. The
+variance of the size is at most twice its mean, the size concentrates whenever its mean is large, and the weight of the
+identity, the only string left inside $R$, is $\det(1-K)\le e^{-\mathrm{tr}\,K}$. On a lattice with couplings of bounded range, the position
+of one particle moves by at most $vt$ in root mean square for a constant $v$, so
+$\mathrm{tr}\,K\le\sum_{n\in R}\min\bigl(1,(vt/\mathrm{dist}(n,R^c))^2\bigr)$, which is of order $|\partial R|\,t$. The
+operator of a region grows through its boundary. \Cref{fig:coins} shows the probabilities.
+
+\input{figs/coins}
+
+\section{The critical chain}\label{sec:critical}
+\leavevmode\phantomsection\label{nt:J}Now let $J_j=h_j=1$ for all $j$, and let $L\to\infty$ at fixed $t$. The Majoranas form a uniform chain, and
+$|S_{nm}|=|J_{m-n}(4t)|$ with $J_k$ the Bessel function, the signs being such that they drop out of
+$|\det|^2$. \leavevmode\phantomsection\label{nt:lam}\phantomsection\label{nt:M}For a Young diagram $\lambda$ put
+\[
+ M(\lambda)=\{\lambda_i-i+1:i\ge1\}.
+\]
+The empty diagram gives $M=\mathsf N$, and every configuration with as many particles as holes is $M(\lambda)$ for
+exactly one $\lambda$. \Cref{fig:boundary} shows how.
+
+\input{figs/boundary}
+
+\begin{theorem}\label{thm:plancherel}
+In the critical chain the weight of the string $\gamma_{M(\lambda)\triangle\mathsf N}$ in $A(t)$ is
+\[
+ e^{-4t^2}\,(4t^2)^{|\lambda|}\Bigl(\frac{\dim\lambda}{|\lambda|!}\Bigr)^2 ,
+\]
+and all other strings have weight zero. In words: the string is the Young diagram $\lambda$ drawn from the Plancherel
+measure, with a number of boxes that is Poisson distributed with mean $4t^2$.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:plancherel}]
+By \cref{thm:slater} the weights are the probabilities of a determinantal point process on the integers with kernel
+\[
+ X_{mm'}=\sum_{n\le0}J_{m-n}(4t)\,J_{m'-n}(4t)=\sum_{k\ge0}J_{m+k}(4t)\,J_{m'+k}(4t).
+\]
+With $\theta=2t$ this is the discrete Bessel kernel of Borodin, Okounkov and Olshanski \cite{BOO}, which is the
+correlation kernel of $\{\lambda_i-i+\frac12\}$ under the Plancherel measure with Poisson parameter $\theta^2$; here
+the points are shifted by one half. See also \cite{Johansson,Okounkov}.
+\end{proof}
+
+\input{figs/shape}
+
+Everything known about the Plancherel measure now describes the operator. The Majorana $\gamma_m$ sits on site
+$\lceil m/2\rceil$. \Cref{fig:shape} shows one sample.
+
+\begin{corollary}[the two ends]\label{cor:ends}
+The last Majorana of the string is $\gamma_{\lambda_1}$ and the first is $\gamma_{1-\lambda'_1}$, where $\lambda'_1$
+is the length of the first column. Therefore the weight of the strings with no factor beyond $\gamma_r$ is
+\begin{equation}\label{eq:gessel}
+ \Prob(\lambda_1\le r)=\Prob(\ell_N\le r)=e^{-4t^2}\det\bigl[I_{i-j}(4t)\bigr]_{i,j=1}^r
+ =e^{-4t^2}\int_{U(r)}e^{2t\,\mathrm{tr}(u+u^\dagger)}\,du ,
+\end{equation}
+where $\ell_N$ is the length of the longest increasing subsequence of a random permutation of a Poisson number $N$
+of points with mean $4t^2$, $I_k$ is the modified Bessel function and $du$ the Haar measure of the unitary group.
+\end{corollary}
+
+The first equality is Schensted's theorem, the second Gessel's \cite{Gessel}, and the third the Heine identity. The
+integral is the partition function of two-dimensional lattice gauge theory with gauge group $U(r)$, the model of
+Gross, Witten and Wadia \cite{GW,Wadia}. \Cref{fig:lis} shows the path for one sample.
+
+\input{figs/lis}
+
+\begin{corollary}[the edge]\label{cor:tw}
+\leavevmode\phantomsection\label{nt:F}$(\lambda_1-4t)/(2t)^{1/3}$ converges in law to the Tracy--Widom distribution $F_2$ of random matrix theory, and so
+does $(\lambda'_1-4t)/(2t)^{1/3}$; in the limit the two are independent.
+\end{corollary}
+
+The first statement is the theorem of Baik, Deift and Johansson \cite{BDJ}. The independence follows from the kernel:
+on the two edges it becomes two Airy kernels, and the part of it that couples them tends to zero. In sites, each end
+of the operator is at distance $2t+\frac12(2t)^{1/3}\chi$ from the cut with $\chi$ Tracy--Widom, so the front moves
+with speed $2$, the largest quasiparticle speed, and fluctuates on the scale $t^{1/3}$. This is drawn in \cref{fig:cone,fig:edge}.
+
+\input{figs/cone}
+\input{figs/edge}
+
+\begin{corollary}[inside the light cone]\label{cor:gww}
+For fixed $x\in(0,1]$ and $r=4tx+o(t)$, the weight of the strings with no factor beyond $\gamma_r$ is
+\[
+ \exp\bigl(-4t^2\,(1-4x+3x^2-2x^2\ln x)+o(t^2)\bigr).
+\]
+The exponent and its first two derivatives in $x$ vanish at $x=1$, and the third does not.
+\end{corollary}
+
+This is the strong to weak coupling transition of \cite{GW,Wadia} and the lower tail of the longest increasing
+subsequence \cite{DZ,Johansson}. The light cone of the operator is a third order phase transition. The exponent is drawn in \cref{fig:transition}.
+
+\input{figs/transition}
+
+\begin{corollary}[size and shape]\label{cor:size}
+The number of Majorana factors in the string is $2d$, where $d$ is the side of the largest square of boxes in
+$\lambda$. As $t\to\infty$, $d/t\to4/\pi$ in probability, so almost all the weight is on strings with about $8t/\pi$
+factors. The probability that $\gamma_m$, $m=4tu$, is a factor tends to $\pi^{-1}\arccos|u|$ for $|u|<1$.
+\end{corollary}
+
+\begin{proof}[Proof of Corollary~\ref{cor:size}]
+The factors of $\gamma_{M\triangle\mathsf N}$ are the particles and the holes, and there are equally many. The
+particles are the $i$ with $\lambda_i-i+1\ge1$, which number $d$. The density is that of the Plancherel limit shape
+\cite{LS,VK}, and integrating it gives $d$.
+\end{proof} \Cref{fig:size} shows the law of the size at finite times.
+
+\Cref{fig:density} compares the density with exact values.
+
+\input{figs/density}
+
+\input{figs/size}
+
+\begin{corollary}[the windows obey the Toda lattice]\label{cor:toda}
+\leavevmode\phantomsection\label{nt:w}Let $w_r(t)$ be the weight in \eqref{eq:gessel}, with $w_{-1}=0$. Then for every $t>0$ and $r\ge0$
+\[
+ 1+\frac1{16t}\,\frac{d}{dt}\Bigl(t\,\frac{d}{dt}\ln w_r\Bigr)=\frac{w_{r+1}\,w_{r-1}}{w_r^2}.
+\]
+\end{corollary}
+
+This is the Toda equation of the Toeplitz determinants in \eqref{eq:gessel} \cite{AvM}. It ties together the weights of
+three neighbouring windows and their time derivatives, exactly, at any time. \Cref{fig:toda} draws them.
+
+\input{figs/toda}
+
+\paragraph{The Krylov chain.} The commutator with $H$ moves one fermion by one step, that is, it adds or removes one
+box: on strings it is $2(U+D)$, up to signs that can be absorbed in the basis, where $U$ and $D$ go up and down in
+Young's lattice. Since $DU-UD=1$ \cite{Stanley}, the vectors $U^n\varnothing$ already span the Krylov space of
+$\Omega$. So the Krylov basis consists of the levels of Young's lattice, the Lanczos coefficients are $b_n=2\sqrt n$,
+and the Krylov complexity \cite{PCASA} is the mean number of boxes, $4t^2$. The weight $e^{-4t^2}$ of the identity
+string is the square of $2^{-L'}\mathrm{tr}(\Omega(t)\Omega)=e^{-2t^2}$, with $\Omega(t)=U^\dagger\Omega U$ and $L'$
+the number of sites; this Gaussian is the classical infinite temperature autocorrelation of the XY chain
+\cite{BrJ,CaPe}. \Cref{fig:lattice} shows the lattice.
+
+\input{figs/lattice}
+
+\paragraph{Drawing a string.} \Cref{thm:plancherel} gives an exact sampler for the strings, which needs no quantum
+computer and no matrices: draw $N$ from a Poisson law of mean $4t^2$, draw a permutation of $N$ letters, apply
+Robinson--Schensted insertion, and list the labels in $M(\lambda)\triangle\mathsf N$. \Cref{fig:insertion} shows the insertion and \cref{fig:samples} some strings obtained this way. The work is of order
+$N^{3/2}\log N$, that is $t^3\log t$, while the number of strings with appreciable weight grows exponentially.
+
+\input{figs/insertion}
+\input{figs/samples}
+
+\section{Longer range couplings: Schur measures}\label{sec:schur}
+\leavevmode\phantomsection\label{nt:al}The same argument covers every translation invariant chain of Majoranas. Suppose the couplings reach $D$ labels, so
+that $U^\dagger\gamma_nU=\sum_mg_{m-n}\gamma_m$ with
+\[
+ \sum_kg_kz^k=\exp\Bigl(t\sum_{d=1}^D\alpha_d\,(z^d-z^{-d})\Bigr)
+\]
+for real constants $\alpha_d$. The critical Ising chain is $D=1$, $\alpha_1=-2$; changing the sign of
+every second Majorana operator makes it $\alpha_1=2$ and leaves all the weights as they are. A coupling of range two is a
+nearest neighbour interaction of the spins, and a coupling of range three involves three neighbouring spins.
+
+\begin{theorem}\label{thm:schur}
+The weight of the string $\gamma_{M(\lambda)\triangle\mathsf N}$ is
+\[
+ \exp\Bigl(-t^2\sum_dd\,\alpha_d^2\Bigr)\,s_\lambda(p)^2,\qquad p_d=d\,\alpha_d\,t,
+\]
+where $s_\lambda(p)$ is the Schur polynomial written in the power sums $p_1,\dots,p_D$.
+\end{theorem}
+
+This is Okounkov's Schur measure \cite{Okounkov}. The Pauli coefficients of the operator are Schur polynomials, and
+the statement that their squares add up to one is the Cauchy identity.
+
+\begin{proof}[Proof of Theorem~\ref{thm:schur}]
+Write the one-particle propagator as the product of the two commuting factors $e^{t\sum\alpha_dz^d}$ and
+$e^{-t\sum\alpha_dz^{-d}}$. The second moves particles only downwards, into the filled half line, and acts on the
+exterior product of the filled orbitals by a unitriangular matrix, so it leaves it unchanged up to a constant. The
+first sends the orbital $n$ to $\sum_{k\ge0}h_k$ times the orbital $n+k$, where
+$\sum_kh_kz^k=\exp(\sum_dp_dz^d/d)$. The coefficient of the configuration $M(\lambda)$ in the exterior product is
+therefore $\det(h_{\lambda_i-i+j})=s_\lambda(p)$ by the Jacobi--Trudi identity. The constant is fixed by
+$\sum_\lambda s_\lambda(p)^2=\exp(\sum_dp_d^2/d)$.
+\end{proof}
+
+For $p_1=2t$ alone, $s_\lambda=(2t)^{|\lambda|}\dim\lambda/|\lambda|!$, which is \cref{thm:plancherel} again.
+
+\paragraph{A slower edge.} The front moves at the largest value of the group velocity
+$2\sum_dd\,\alpha_d\cos dk$, and its width is set by the order to which the velocity is flat there. \leavevmode\phantomsection\label{nt:A}With range one and
+three it is flat to fourth order at $k=0$ when $\alpha_1+27\alpha_3=0$. (\cref{fig:flat}) Take $\alpha_1=2$, $\alpha_3=-2/27$. Then the
+weight of the strings with no factor beyond $\gamma_r$, at $r=32t/9+(4t/3)^{1/5}s$, tends to
+$\det(1-K_5)_{L^2(s,\infty)}$, where
+\[
+ K_5(x,y)=\int_0^\infty A_5(x+z)\,A_5(y+z)\,dz,\qquad A_5(x)=\frac1{2\pi}\int_{\mathbb R}e^{i(k^5/5+kx)}dk .
+\]
+This is the higher order Tracy--Widom law of the multicritical Schur measures of Betea, Bouttier and Walsh
+\cite{BBW}, which belong to the multicritical unitary matrix models of Periwal and Shevitz \cite{PS}; the same laws
+appear for fermions in flat-bottomed traps \cite{LMS}. So tuning one three spin coupling changes the fluctuations of
+the operator's edge from $t^{1/3}$ to $t^{1/5}$. Interpolated in $r$, the determinant is within
+$0.012$ of the limit at $t=30$ and within $0.006$ at $t=240$, at $s=-3,-2,-1,0,1$ (\texttt{check\_edge\_shift.py}). See \cref{fig:quintic}.
+
+\input{figs/flat}
+
+\input{figs/quintic}
+
+\section{Away from the critical point}\label{sec:off}
+Let $J_j=1$ and $h_j=h>0$, $h\ne1$. One Majorana chain now has two alternating couplings, and \cref{thm:slater} still applies.
+The quasiparticle energy is $2\sqrt{1+h^2+2h\cos k}$, and the largest speed is $v=2\min(1,h)$.
+
+\begin{theorem}\label{thm:two}
+Let $h>0$, $h\ne1$, $v=2\min(1,h)$, and let $F_2$ be the Tracy--Widom distribution. The weight of the strings whose sites all
+lie at distance at most $vt+(vt/2)^{1/3}s_2$ to the right of the cut and $vt+(vt/2)^{1/3}s_1$ to its left converges to
+\[
+ F_2(s_1)^2\,F_2(s_2)^2 .
+\]
+\end{theorem}
+
+So each end of the operator is distributed, in the limit, as the \emph{larger of two independent} Tracy--Widom
+variables. At $h=1$ there is one (\cref{cor:tw}; in the units of the theorem the fluctuation there is smaller by the
+factor $4^{1/3}$). \leavevmode\phantomsection\label{nt:v}The reason is visible in the dispersion relation. For $h\ne1$ the speed $v$ is reached by two
+different quasiparticles, one on each of the two bands, with momenta $k_*$ and $-k_*$, where $\cos k_*=-\min(h,1/h)$.
+When the gap closes, $k_*\to\pi$ and the two become one. \Cref{fig:twoband} tests the law. \Cref{fig:bands} shows the two bands.
+
+\input{figs/twoband}
+
+\begin{proof}[Proof of Theorem~\ref{thm:two}]
+Let $B$ be the labels beyond the stated distance on the right. By \cref{thm:slater} the weight of the strings with no
+factor in $B$ is $\det(1-X)_{\ell^2(B)}$, where $X=S^{\mathsf T}1_{\mathsf N}S$ is the correlation matrix of the
+fermions. Label a Majorana by its site $j$ and by $\alpha\in\{1,2\}$. In momentum space the one-particle matrix is a
+$2\times2$ matrix with two eigenvalues $e^{\pm2it\sqrt{1+h^2+2h\cos k}}$ and, since the gap is open, smooth
+eigenprojectors. The entries of $S$ are therefore sums of two oscillatory integrals, and on the range that matters,
+$n\in\mathsf N$ and $m\in B$, each has its critical points near a single momentum, $\sigma k_*$ with $\sigma=\pm1$,
+where the second derivative of the phase vanishes and the third equals $\pm v$. The usual uniform asymptotics give an
+Airy function of $(j_m-j_n-vt)/\Theta$ with $\Theta=(vt/2)^{1/3}$, times $\Theta^{-1}$, a phase
+$e^{i\sigma k_*(j_m-j_n)}$ and the eigenvector $u_\sigma$. Insert this into $X$. In the two terms with equal $\sigma$
+the phases in $n$ cancel, and the sum over $n$ is a Riemann sum for the Airy kernel
+$K_{\mathrm{Ai}}(\xi,\xi')=\int_0^\infty\mathrm{Ai}(\xi+y)\,\mathrm{Ai}(\xi'+y)\,dy$:
+\[
+ X_{(j\alpha),(j'\beta)}=\sum_{\sigma=\pm1}e^{i\sigma k_*(j-j')}\,u_\sigma(\alpha)\overline{u_\sigma(\beta)}\,
+ \Theta^{-1}K_{\mathrm{Ai}}(\xi,\xi')+\dots,\qquad\xi=\frac{j-vt}{\Theta}.
+\]
+In the terms with unequal $\sigma$ the factor $e^{2ik_*n}$ oscillates, because $2k_*$ is not a multiple of $2\pi$, and
+their contribution is smaller by $\Theta^{-1}$. The two terms displayed act on spaces that become orthogonal, for the
+same reason. So the trace of each power of $X$ tends to twice that of the Airy operator on $(s_2,\infty)$, and
+$\det(1-X)\to F_2(s_2)^2$. The left end is the same, and the two ends decouple as before.
+\end{proof}
+
+The crossover between one and two variables takes place when $|1-h|$ is of order $t^{-2/3}$. The XX chain
+$-\sum_j(\sigma^x_j\sigma^x_{j+1}+\sigma^y_j\sigma^y_{j+1})/2$ with $\Omega=\prod_{j\le0}\sigma^z_j$ shows the same
+doubling exactly and at all times: its Majoranas form two uncoupled uniform chains, so its strings are \emph{pairs} of
+independent Plancherel diagrams.
+
+\input{figs/bands}
+
+\section{Noise and disorder}\label{sec:noise}
+\subsection{Couplings that are white noise in time}\label{sec:auto3}
+Let every $J_j(t)\,dt$ and $h_j(t)\,dt$ be replaced by independent white noises, so that in the time $dt$ each pair of
+neighbouring Majoranas is rotated by an independent Gaussian angle of variance
+$\gamma\,dt$, the rotations of one time step being applied in any fixed order. Since they are independent, the
+average over a step is the product of the averaged rotations, and the order does not matter as $dt\to0$. Average the weight of
+each string over the noise.
+
+\begin{theorem}\label{thm:noise}
+The average weight of the string $\gamma_{M\triangle\mathsf N}$ is the probability that the symmetric simple exclusion
+process, started with the sites $\mathsf N$ occupied and jumping at rate $\gamma$ across every bond, is in the
+configuration $M$ at time $t$.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:noise}]
+By \cref{thm:slater} the weight is $\mathrm{tr}(\rho_t\,P_M)$, where $\rho_t$ is the state of the fermion chain with
+noisy hopping and $P_M$ the projection onto the configuration $M$. It is linear in $\rho_t$, so its average is computed
+from the average state. That state obeys the Lindblad equation
+$\dot\rho=-\frac\gamma2\sum_m[h_m,[h_m,\rho]]$, where $h_m$ is the hopping term on the bond $m$. This equation keeps a
+state that is diagonal in the occupation basis diagonal, and on the diagonal it exchanges the occupations of the two
+ends of each bond at rate $\gamma$.
+\end{proof}
+
+The reduction of noisy free fermions to exclusion processes on average is well known \cite{DHRM,BJ}. For the disorder
+operator it determines the edge. A run of the process is shown in \cref{fig:exclusion}.
+
+\input{figs/exclusion}
+
+\begin{corollary}\label{cor:gumbel}
+Let $\sigma=\sqrt{2\gamma t}$ and $a=\sqrt{2\ln\sigma}$. The average weight of the strings with no factor beyond
+$\gamma_r$, at
+\[
+ r=\sigma\Bigl(a+\frac{y-\ln(\sqrt{2\pi}\,a^2)}{a}\Bigr),
+\]
+tends to the Gumbel distribution $\exp(-e^{-y})$.
+\end{corollary}
+
+This is the limit law of the rightmost particle of the exclusion process from a step. Arratia proved it for
+independent walks and left the exclusion process open; Conroy and Sethuraman showed that it holds there too
+\cite{Arratia,CS}. A short argument gives one half of it
+for every $t$: the occupations are negatively associated \cite{BBL}, so the weight is at most
+$\exp(-\E\,\#\{\text{particles beyond }r\})$, \leavevmode\phantomsection\label{nt:W}and the expected number is $\E(W_t-r)_+$ for a simple random walk $W_t$
+with rate $\gamma$ in each direction. So the average front is at distance of order $\sqrt{t\ln t}$. The statement is
+about the average. \Cref{fig:gumbel} shows the approach. At long times a single realisation of the noise does the same.
+
+\input{figs/gumbel}
+
+\begin{theorem}\label{thm:quenched}
+\phantomsection\label{nt:Pr}Let $P_r(t)$ be the weight, for one realisation of the noise, of the strings with no factor beyond $\gamma_r$, and
+take $r$ as in \cref{cor:gumbel}, on the chain that is infinite in both directions. Then $P_r(t)\to\exp(-e^{-y})$
+in probability as $\gamma t\to\infty$.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{thm:quenched}]
+The weight is a determinant in the correlation matrix of the fermions. Negative association bounds the variance of its
+trace beyond $r$ by the mean of the trace of the square, and that mean is small because an exponential weight grows
+slowly against the second moments.
+
+\leavevmode\phantomsection\label{nt:X}Let $X_{mm'}=\sum_{n\in\mathsf N}S_{nm}S_{nm'}$ be the correlation matrix of the fermions of \cref{thm:slater}, an
+orthogonal projection, and $X_{>r}$ its block with $m,m'>r$. Then $P_r=\det(1-X_{>r})$. Put
+\leavevmode\phantomsection\label{nt:T}$T=\mathrm{tr}\,X_{>r}$ and $Q=\mathrm{tr}\,X_{>r}^2$. Fix $t$. The rotations of different time steps are
+independent and equally distributed, so $X(t)$ has the law of the process which in each time step conjugates $X$ by
+fresh rotations of neighbouring pairs.
+
+\emph{The variance of $T$.} In a determinantal state with $N$ particles beyond $r$, $T^2-Q$ is the mean of $N(N-1)$.
+By \cref{thm:noise} the state averaged over the noise is that of the exclusion process, in which $\Var N\le\E N$ by
+negative association. Write $\bar T=\E\,T=\E N=\E(W_t-r)_+$. Then $\E[T^2-Q]\le\bar T^2$, that is
+\[
+ \Var T\le\E\,Q .
+\]
+Since $Q\le T$, this already gives $\Var T\le\bar T$. The same two steps work on any graph, for any set of
+labels and any time dependent rates: the variance over the noise of the number of particles in a region, as
+computed by one realisation, is at most its mean.
+
+\leavevmode\phantomsection\label{nt:u}\emph{Second moments.} Let $u_{mm'}=\E X_{mm'}^2$ for $m\ne m'$ and $u_{mm}=\E X_{mm}^2/3$, and let $P_{mm'}$ be the
+probability that the exclusion process has particles at both $m$ and $m'$, so that
+$\E[X_{mm}X_{m'm'}-X_{mm'}^2]=P_{mm'}$. A rotation by $\vartheta$ of the pair $a,b=a+1$ gives
+\[
+ X'_{ab}=\cos2\vartheta\,X_{ab}+\tfrac12\sin2\vartheta\,(X_{bb}-X_{aa}),\qquad
+ X'_{aa}=\cos^2\!\vartheta\,X_{aa}+\sin2\vartheta\,X_{ab}+\sin^2\!\vartheta\,X_{bb},
+\]
+and $X'_{am}=\cos\vartheta\,X_{am}+\sin\vartheta\,X_{bm}$ for $m\ne a,b$. Squaring and averaging with
+$\E\sin^2\vartheta\approx\gamma\,dt$ shows that $\dot u=Lu+f$, where $L$ generates the following Markov chain on
+pairs $(m,m')$. Away from the diagonal and its two neighbours, $m$ and $m'$ make independent random walks with rate
+$\gamma$ in each direction. From $(a,a+1)$ the chain goes to $(a-1,a+1)$ and $(a,a+2)$ at rate $\gamma$ and to
+$(a,a)$ and $(a+1,a+1)$ at rate $3\gamma$. From $(a,a)$ it goes to $(a,a\pm1)$ and $(a\pm1,a)$ at rate $\gamma$. The
+source is $f_{a,a+1}=f_{a+1,a}=-2\gamma P_{a,a+1}$ and
+$f_{aa}=\tfrac23\gamma\,(P_{a,a-1}+P_{a,a+1})$, and $f=0$ elsewhere. The chain is reversible for the measure $\pi$
+equal to $3$ on the diagonal and $1$ off it. The chain is drawn in \cref{fig:pairs}.
+
+\emph{A weight.} Let $0<\theta\le1$, $\delta=\cosh\theta-1$, $c=(1+\delta)/(1+\tfrac32\delta)$, and
+\leavevmode\phantomsection\label{nt:psi}$\psi(m,m')=e^{\theta(m+m')}$ off the diagonal, $\psi(m,m)=c\,e^{2\theta m}$. Then $L\psi\le6\gamma\delta\,\psi$
+everywhere: the ratio $L\psi/\gamma\psi$ equals $4\delta$ away from the diagonal and its neighbours,
+$2\delta+6\bigl(c(1+\delta)-1\bigr)\le6\delta$ next to it, and $4\bigl((1+\delta)/c-1\bigr)=6\delta$ on it. Set
+$\mathcal Z=\sum\pi\psi u$; the sum converges since $u_{mm'}$ is at most the smaller of the two occupation
+probabilities. All $u$ are nonnegative and $L$ is reversible, so
+$\dot{\mathcal Z}\le6\gamma\delta\,\mathcal Z+\sum\pi\psi f$. The two parts of the source nearly cancel:
+\[
+ \sum\pi\psi f=4\gamma\bigl(c\cosh\theta-1\bigr)\sum_aP_{a,a+1}e^{\theta(2a+1)}
+ \le\tfrac83\gamma\delta\sum_aP_{a,a+1}e^{\theta(2a+1)} .
+\]
+Now $P_{a,a+1}\le\rho_a\rho_{a+1}\le\rho_a^2$ with $\rho_a=\Prob(W_t\ge a)$, while
+$e^{\theta a}\rho_a\le\E e^{\theta W_t}=e^{2\gamma t\delta}$ and
+$\sum_ae^{\theta a}\rho_a=e^{2\gamma t\delta}/(1-e^{-\theta})$. So
+$\sum\pi\psi f\le\tfrac83\gamma\delta\,e^{\theta}e^{4\gamma t\delta}/(1-e^{-\theta})$. At $t=0$,
+$\mathcal Z=c/(1-e^{-2\theta})$. Integrating,
+\[
+ \mathcal Z(t)\le e^{6\gamma t\delta}\Bigl(\frac1{1-e^{-2\theta}}+\frac{4e^{\theta}}{3(1-e^{-\theta})}\Bigr)
+ \le\frac{C}{\theta}\,e^{6\gamma t\delta}.
+\]
+
+\emph{End.} Since $\E Q=\sum_{m,m'>r}\pi_{mm'}u_{mm'}$ and $\psi\ge\tfrac23e^{2\theta(r+1)}$ there,
+\begin{equation}\label{eq:trX2}
+ \E\,\mathrm{tr}\,X_{>r}^2\le\frac{C}{\theta}\,\exp\bigl(3\sigma^2(\cosh\theta-1)-2\theta r\bigr)
+ \qquad(0<\theta\le1,\ r\ge0),
+\end{equation}
+with $\sigma^2=2\gamma t$ and another constant $C$. Take $\theta=2r/3\sigma^2$, with $r$ as in \cref{cor:gumbel}. The
+right side is then $O\bigl((\sigma^2/r)\,e^{-2r^2/3\sigma^2}\bigr)=O\bigl(\sigma^{-1/3}(\ln\sigma)^{5/6}\bigr)$. So
+$\E Q\to0$, hence $\Var T\to0$. At this $r$ one has $\bar T\to e^{-y}$. Therefore $T\to e^{-y}$ and $Q\to0$ in
+probability. Finally $\det(1-X_{>r})\le e^{-T}$, and if $Q\le\frac14$ every eigenvalue of $X_{>r}$ is at most
+$\frac12$, so that $\det(1-X_{>r})\ge e^{-T-Q}$.
+\end{proof}
+
+The same is true when each bond carries complex white noise, so that the fermions of the chain hop with a random
+complex amplitude. This is the quantum symmetric exclusion process as defined in \cite{BJ}. The variance bound does not
+change. In the second moments one puts $u_{mm}=\E X_{mm}^2/2$ and $u_{mm'}=\E|X_{mm'}|^2$; the rates from $(a,a+1)$ to
+the diagonal become $2\gamma$, the measure $\pi$ becomes $2$ on the diagonal, and
+$f_{aa}=\gamma(P_{a,a-1}+P_{a,a+1})$. With the same $\psi$, the ratio $L\psi/\gamma\psi$ next to the diagonal is
+$2\delta+4\bigl(c(1+\delta)-1\bigr)\le6\delta$, and $\sum\pi\psi f$ and $\mathcal Z(0)$ are unchanged
+(\texttt{check\_quenched\_complex.py}).
+
+So the edge does not scatter from one realisation to another: both its position, to order $\sigma/\sqrt{\ln\sigma}$,
+and its Gumbel profile are those of the classical process. The approach is slow. At $\gamma t=450$ the moment
+equations give $\Var T=0.020$ and $\E Q=0.18$ where $\bar T=1.0$, against $\Var T=0.11$ and $\E Q=0.66$ at
+$\gamma t=12.5$ (\texttt{check\_quenched.py}, which also compares the equations with direct simulation) and \cref{fig:moments}. The model is
+the real form of the quantum symmetric exclusion process of \cite{BJ}. McCulloch \cite{McC} showed that the
+statistics of the charge transferred in a typical realisation of that process agree to leading order with the
+classical ones. The farthest particle is decided by a number of particles of order one and is not covered by a
+leading order statement.
+
+\input{figs/pairs}
+\input{figs/moments}
+
+\subsection{The size of the fluctuation}\label{sec:auto2}
+
+The proof of \cref{thm:quenched} loses a power of $\sigma$, because the weight $\psi$ does not see how completely the
+two parts of the source cancel. Keeping the cancellation gives $\ln\sigma/\sigma$ in place of
+$\sigma^{-1/3}(\ln\sigma)^{5/6}$.
+
+\begin{theorem}\label{thm:sharp}
+Take $r$ as in \cref{cor:gumbel}. There is $C$, bounded for bounded $y$, with
+\[
+ \E\,\mathrm{tr}\,X_{>r}^2\le C\,\frac{\ln\sigma}{\sigma}\qquad(\sigma\ge2).
+\]
+Hence $\Var T\le C\ln\sigma/\sigma$ and $P_r(t)=e^{-\bar T}\bigl(1+O_{\Prob}(\sqrt{\ln\sigma/\sigma})\bigr)$.
+\end{theorem}
+
+The two consequences follow from the bound as in the proof of \cref{thm:quenched}. The moment equations give
+$\E\,\mathrm{tr}\,X_{>r}^2$ divided by $\ln\sigma/\sigma$ equal to $2.04$, $1.59$, $1.56$, $1.56$ at
+$\sigma=5,10,20,30$, with $r$ the site at which $\bar T$ is closest to $1$; at the $r$ of \cref{cor:gumbel} the limit
+is $\sqrt\pi e^{-2y}$ (\cref{thm:constant}). The rest of this subsection proves the theorem. We keep $u$, $f$, $\pi$ and $L$ of that proof, measure time in units of $1/\gamma$, so that
+$\sigma^2=2t$, \leavevmode\phantomsection\label{nt:ps}and write $\delta=\cosh\theta-1$, $p_s(x)=\Prob(W_s=x)$ and $\rho_a(s)=\Prob(W_s\ge a)$. The letter
+$C$ stands for a constant that may change from line to line.
+
+\paragraph{An exact formula.} \leavevmode\phantomsection\label{nt:G}For a symmetric function $h$ of two labels put
+\[
+ G_h(a)=h(a,a)+h(a+1,a+1)-2h(a,a+1).
+\]
+Then $L=L_0+V$, where $L_0$ moves the two labels independently, and $(Vh)(a,a+1)=(Vh)(a+1,a)=2G_h(a)$, with $Vh=0$
+elsewhere. \phantomsection\label{nt:htau}Let $h_\tau=e^{\tau L}1_{\{m,m'>r\}}$, the probability that the chain started at $(m,m')$ has both labels
+beyond $r$ at time $\tau$. By translation invariance $G_{h_\tau}(a)$ depends on $a-r$ only; call it $G_\tau(a-r)$.
+
+\begin{lemma}\label{lem:exact}
+\[
+ \E\,\mathrm{tr}\,X_{>r}^2=\sum_{a\le0}h_t(a,a)+2\int_0^t\sum_aP_{a,a+1}(s)\,G_{t-s}(a-r)\,ds .
+\]
+\end{lemma}
+\begin{proof}
+The left side is $\langle 1_{\{m,m'>r\}},u(t)\rangle_\pi$, where $\langle g,g'\rangle_\pi=\sum\pi gg'$. The operator
+$L$ is self-adjoint for this product and $\dot u=Lu+f$, so the left side equals
+$\langle h_t,u(0)\rangle_\pi+\int_0^t\langle h_{t-s},f(s)\rangle_\pi\,ds$. At time zero $u$ vanishes except for
+$u_{aa}=\frac13$, $a\le0$. The formulas for $\pi$ and $f$ give $\langle h,f\rangle_\pi=2\sum_aP_{a,a+1}G_h(a)$.
+\end{proof}
+
+So everything is carried by the classical pair function $P$ and by one kernel $G$, which compares pairs of particles
+started on the same label and on neighbouring labels.
+
+\begin{lemma}\label{lem:kernel}
+Let $\hat G_\tau(k)=\sum_xG_\tau(x)e^{-ikx}$ and $c=\cos(k/2)$. Then
+\begin{equation}\label{eq:kernel}
+ \int_0^\infty e^{-z\tau}\hat G_\tau(k)\,d\tau=\frac{\zeta}{2q(\zeta)},\qquad q(\zeta)=c+2\zeta-5c\zeta^2+2\zeta^3,
+\end{equation}
+where $\zeta$ is the smaller root of $z+4=2c(\zeta+1/\zeta)$.
+\end{lemma}
+\begin{proof}
+Let $\nu(m,m')=h(m+1,m'+1)-h(m+1,m')-h(m,m'+1)+h(m,m')$ be the mixed difference of $h=h_\tau$. Then
+$\nu(a,a)=G_h(a)$, and at $\tau=0$ it is $1$ at $(r,r)$ and $0$ elsewhere. Taking mixed differences commutes with
+$L_0$. The mixed difference of the indicator of the two points $(a,a+1)$ and $(a+1,a)$ equals $-2$ at $(a,a)$, $1$ at
+the four neighbours of $(a,a)$, and $-1$ at $(a-1,a+1)$ and $(a+1,a-1)$. So $\partial_\tau\nu$ is $L_0\nu$ plus
+$2\nu(a,a)$ times this pattern, summed over $a$. Put $Y_d=\sum_a\nu(a,a+d)e^{-ik(a+d/2-r)}$, which is even in $d$, with
+$Y_0=\hat G_\tau(k)$ and $Y_d=\delta_{d0}$ at $\tau=0$. Then
+\begin{align*}
+ \dot Y_0&=4cY_1-8Y_0, & \dot Y_1&=2cY_2+6cY_0-4Y_1,\\
+ \dot Y_2&=2c(Y_1+Y_3)-4Y_2-2Y_0, & \dot Y_d&=2c(Y_{d-1}+Y_{d+1})-4Y_d\quad(d\ge3).
+\end{align*}
+For the Laplace transforms the decaying solution has $Y_d=\zeta^{d-2}Y_2$ for $d\ge2$. The equations for $d=2,1,0$ give
+successively $Y_2=\zeta(Y_1-Y_0/c)$, $Y_1=\zeta(3c-\zeta)Y_0/c$ and $Y_0\bigl(z+8-4\zeta(3c-\zeta)\bigr)=1$, and the bracket
+is $2q(\zeta)/\zeta$.
+\end{proof}
+At $c=0$ the right side of \eqref{eq:kernel} is read as its limit.
+
+Since \eqref{eq:kernel} depends on $k$ through $\cos(k/2)$ only, $G_\tau$ is even.
+
+\begin{lemma}\label{lem:kbound}
+There are $\theta_0>0$ and $C$ such that for $|\theta|\le\theta_0$, $\tau\ge0$ and $|k|\le\pi$
+\[
+ |\hat G_\tau(k+2i\theta)|\le \Phi_\tau(k)=C\,e^{2\tau\theta^2(1+C\theta^2)}
+ \Bigl(e^{-\tau k^2/3}\bigl((1+\tau)^{-1/2}+\theta^2+k^2\bigr)+e^{-\tau/C}\Bigr).
+\]
+\end{lemma}
+\begin{proof}
+The chain has finite range, so $\hat G_\tau$ is entire. Now $c=\cos(k/2+i\theta)$.
+
+Let first $|k|\le k_0$ with $k_0$ small, so that $c$ is near $1$. At $c=1$ the roots of $q$ are $1$ and
+$(3\pm\sqrt{17})/4$. So $q$ has a root $\zeta_1=1+2(1-c)+O(|1-c|^2)$, a root $\zeta_2$ near $-0.28$ and a third near
+$1.78$. Inverting the Laplace transform with $z=2c(\zeta+1/\zeta)-4$ as variable gives
+\[
+ \hat G_\tau=\frac1{2\pi i}\oint e^{z\tau}\,\frac{c\,(1/\zeta-\zeta)}{q(\zeta)}\,d\zeta
+\]
+over a small circle about $0$. Enlarge it to $|\zeta|=R$, where $R$ is $1-\eta$ or $1-3\eta$, whichever is farther from
+$|\zeta_1|$, and $\eta=\eta_0(1+\tau)^{-1/2}$ with $\eta_0$ small. The residues passed are those at $\zeta_2$, which is
+$O(e^{-10\tau})$, and at $\zeta_1$ if $|\zeta_1|<R$. Since $q'(1)=-2$ at $c=1$, the latter residue is $O(|1-c|)$, and its
+exponent is $z(\zeta_1)=4(c-1)+O(|1-c|^2)$. On the circle $\zeta=Re^{i\varphi}$,
+\[
+ \mathrm{Re}\,z=2\,\mathrm{Re}\,c\,(R+1/R)\cos\varphi-2\,\mathrm{Im}\,c\,(R-1/R)\sin\varphi-4
+ \le2\theta^2(1+C\theta^2)-\frac{k^2}3-\frac{\varphi^2}4+C\eta^2,
+\]
+because $\mathrm{Re}\,c=\cos(k/2)\cosh\theta$ and $|\mathrm{Im}\,c|=O(|k\theta|)$. Also
+$|c(1/\zeta-\zeta)|\le C|1-\zeta|$, $|q(\zeta)|\ge|\zeta-\zeta_1|/C$ and $|1-\zeta|\le|\zeta-\zeta_1|+C|1-c|$. So the integrand is at
+most $Ce^{\tau\,\mathrm{Re}\,z}\bigl(1+|1-c|/|\zeta-\zeta_1|\bigr)$. Here
+$|\zeta-\zeta_1|\ge\max(\eta,|\varphi-\arg\zeta_1|/4)$, and therefore
+\[
+ \int e^{-\tau\varphi^2/4}\frac{d\varphi}{|\zeta-\zeta_1|}\le
+ \int e^{-\tau\varphi^2/4}\min\Bigl(\frac1\eta,\frac4{|\varphi|}\Bigr)d\varphi\le C .
+\]
+Here both factors are symmetric and decreasing in $|\varphi|$, so the shift by $\arg\zeta_1$ can be dropped.
+With $|1-c|\le C(k^2+\theta^2)$ this gives the bound.
+
+Let now $|k|\ge k_0$. For real $k$ we have $0\le c\le c_1<1$. For $0<c<1$ the function $q$ has no zero on
+$|\zeta|=1$, the imaginary part of $q(e^{i\varphi})e^{-2i\varphi}$ being $-c\sin2\varphi$, so it has exactly one zero
+inside, as for $c$ near $1$. That zero is negative. Hence the singularities of \eqref{eq:kernel} in $z$ lie in a
+compact part of $(-\infty,-4+4c_1]$, and $\hat G_\tau(k)$ is the integral of $e^{z\tau}\zeta/2q(\zeta)$ along a fixed
+contour around that part in the left half plane. The integrand stays bounded there when $c$ moves slightly off the
+real axis, so $|\hat G_\tau(k+2i\theta)|\le Ce^{-\tau/C}$.
+\end{proof}
+
+\begin{lemma}\label{lem:ksum}
+For $|\theta|\le\theta_0/2$ and $\tau\ge0$,
+\begin{align*}
+ \sum_xe^{2\theta x}|G_\tau(x)|&\le C\,e^{2\tau\theta^2(1+C\theta^2)}\bigl((1+\tau)^{-1/2}+\theta^2\bigr),\\
+ \sup_xe^{2\theta x}|G_\tau(x)|&\le C\,e^{2\tau\theta^2(1+C\theta^2)}
+ \bigl((1+\tau)^{-1}+\theta^2(1+\tau)^{-1/2}\bigr).
+\end{align*}
+\end{lemma}
+\begin{proof}
+The Fourier series of $g(x)=e^{2\theta x}G_\tau(x)$ is $\hat g(k)=\hat G_\tau(k+2i\theta)$. So
+$\sup|g|\le\int \Phi_\tau\,dk/2\pi$, which gives the second bound. For the first \phantomsection\label{nt:xzero}put $x_0=2\theta\tau$ and
+$\omega_x=1+(x-x_0)^2/(1+\tau)$. Then $(\sum|g|)^2\le\sum \omega_x^{-1}\cdot\sum \omega_x|g|^2$, the first factor is at most
+$C\sqrt{1+\tau}$, and by Parseval
+\[
+ \sum_x\omega_x|g(x)|^2=\int_{-\pi}^{\pi}\Bigl(|\hat g|^2+\frac{|\partial_k(\hat g\,e^{ikx_0})|^2}{1+\tau}\Bigr)
+ \frac{dk}{2\pi}.
+\]
+Cauchy's formula on a circle of radius of order $(1+\tau)^{-1/2}$ bounds the derivative by $C\sqrt{1+\tau}$ times
+the bound for $|\hat g|$, with $k^2/3$ replaced by $k^2/6$. On that circle $\theta$ moves by some $\vartheta$,
+and the factor $e^{2\tau(\theta+\vartheta)^2}$ times the factor $e^{-2\vartheta x_0}$ coming from $e^{ikx_0}$
+is $e^{2\tau\theta^2+2\tau\vartheta^2}$.
+Integrating the square gives
+$\sum \omega_x|g|^2\le Ce^{4\tau\theta^2(1+C\theta^2)}(1+\tau)^{-1/2}\bigl((1+\tau)^{-1}+\theta^4\bigr)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp}]
+Take $\theta=r/\sigma^2$, which tends to $0$. Tilting the walk by $e^{\theta x}$ leaves a walk of variance at least
+$2s$, so
+\[
+ p_s(x)\le\frac{C\,e^{2s\delta-\theta x}}{\sqrt{1+s}},\qquad
+ \rho_a(s)\le e^{2s\delta-\theta a}\min\Bigl(1,\frac{C}{\theta\sqrt{1+s}}\Bigr),\qquad
+ \sum_ae^{\theta a}\rho_a(s)\le\frac{2e^{2s\delta}}{\theta}.
+\]
+\emph{The source.} Let $\Sigma(s)=\sum_aP_{a,a+1}(s)|G_{t-s}(a-r)|$ and recall $P_{a,a+1}\le\rho_a^2$. There are two ways
+to bound it: by $\sup_a(e^{2\theta a}\rho_a^2)$ times $\sum_ae^{-2\theta a}|G_{t-s}(a-r)|$, and by
+$\sup_ae^{-2\theta a}|G_{t-s}(a-r)|$ times $\sum_ae^{2\theta a}\rho_a^2$. With \cref{lem:ksum}, the factors in the
+exponent combine to at most $e^{2t\theta^2(1+C\theta^2)-2\theta r}\le Ce^{-r^2/\sigma^2}$, since $t\theta^4\to0$. Use
+the second way for $s\le t/2$, where it gives
+$\Sigma(s)\le Ce^{-r^2/\sigma^2}(t^{-1}+\theta^2t^{-1/2})/(\theta^2\sqrt{1+s})$, and the first for $s\ge t/2$, where
+$\Sigma(s)\le Ce^{-r^2/\sigma^2}\bigl((1+t-s)^{-1/2}+\theta^2\bigr)/(\theta^2t)$. Integrating,
+\[
+ \int_0^t\Sigma(s)\,ds\le C\,e^{-r^2/\sigma^2}\Bigl(1+\frac1{\theta^2\sqrt t}\Bigr).
+\]
+\emph{The first sum in \cref{lem:exact}.} Writing $e^{tL}$ as $e^{tL_0}$ plus the integral of the effect of $V$,
+\[
+ h_t(a,a)=\rho_{r+1-a}(t)^2+4\int_0^t\sum_bG_s(b-r)\,p_{t-s}(b-a)\,p_{t-s}(b+1-a)\,ds .
+\]
+The sum of the first term over $a\le0$ is at most $\rho_{r+1}(t)\,\bar T\le Ce^{-r^2/2\sigma^2}/(\theta\sqrt t)$. In the
+second, $\sum_{x\ge b}p_u(x)p_u(x+1)\le Ce^{4u\delta-2\theta b}/\sqrt{1+u}$. With \cref{lem:ksum} the second term
+summed over $a\le0$ is at most $Ce^{-r^2/\sigma^2}\int_0^t(1+t-s)^{-1/2}\bigl((1+s)^{-1/2}+\theta^2\bigr)ds
+\le Ce^{-r^2/\sigma^2}(1+\theta^2\sqrt t)$.
+
+\emph{End.} For $r$ as in \cref{cor:gumbel}, $r^2/\sigma^2=a^2+2\bigl(y-\ln(\sqrt{2\pi}\,a^2)\bigr)+o(1)$, so
+$e^{-r^2/\sigma^2}=2\pi a^4e^{-2y}\sigma^{-2}(1+o(1))$, while $\theta\sqrt t$ is of order $a$ and
+$1/(\theta^2\sqrt t)$ of order $\sigma/a^2$. So the source contributes $O(a^2/\sigma)$, the first sum $O(a/\sigma)$,
+and $a^2=2\ln\sigma$.
+\end{proof}
+
+The theorem holds with complex noise too. There $(Vh)(a,a+1)=G_h(a)$, \cref{lem:exact} is unchanged, the same
+calculation gives \eqref{eq:kernel} with $q(\zeta)=c+\zeta-3c\zeta^2+\zeta^3$, whose roots at $c=1$ are $1$ and
+$1\pm\sqrt2$, and the other steps do not change. The programs \texttt{check\_identity.py} and
+\texttt{check\_dipole.py} compare \cref{lem:exact} and \cref{lem:kernel} with direct integration of the equations.
+
+\input{constant}
+
+\input{variance}
+
+\input{covariance}
+\input{gauss}
+
+
+\subsection{Static disorder}\label{sec:auto1}
+Now let the couplings be independent random numbers that do not change in time.
+
+\begin{proposition}\label{prop:loc}
+Suppose the one-particle problem is dynamically localised: $\E\sup_t|S_{nm}(t)|\le Ce^{-|m-n|/\ell}$ for constants
+$C,\ell$. Then the expected weight of the strings with a factor beyond $\gamma_r$ is at most $C'e^{-r/\ell}$,
+uniformly in $t$.
+\end{proposition}
+
+\begin{proof}[Proof of Proposition~\ref{prop:loc}]
+The weight of the strings with a factor beyond $\gamma_r$ is $1-\det(1-X_{>r})\le\mathrm{tr}\,X_{>r}
+=\sum_{m>r}\sum_{n\le0}S_{nm}^2$, and $S_{nm}^2\le|S_{nm}|$.
+\end{proof}
+
+For the XX chain in a random field the one-particle operator is the one-dimensional Anderson model, where dynamical
+\leavevmode\phantomsection\label{nt:ell}localisation is classical \cite{KS,HSS}, so the operator $A(t)$ stays for all times within a few localisation lengths
+of the cut. \Cref{fig:localisation} shows this. The same was seen for the operator entanglement in \cite{PP2}. For the random critical Ising chain the
+hypothesis fails, because the localisation length diverges at zero energy.
+
+\input{figs/localisation}
+
+\section{Measuring it}\label{sec:measure}
+The weights are directly observable. Prepare each qubit of a chain in a Bell pair with a reference qubit. Apply to the
+chain the circuit $U$, then $\sigma^x$ on the left half, then $U^\dagger$, then $\sigma^x$ on the left half again, so
+that the chain sees $A(t)$. Measure every pair in the Bell basis. The outcomes spell a Pauli string, and the string
+$P$ appears with probability $|c_P|^2$. \Cref{fig:bell} shows the circuit. In the critical chain every shot is then a random Young diagram, read off from
+the Majorana factors of the string. The length of its first row can be compared with \eqref{eq:gessel} with no fitted
+constant. With $2n$ qubits the chain has $n$ sites, and the formula applies while the front, at distance about $2t$,
+is inside the chain.
+
+For gates in place of a Hamiltonian, for instance a brickwork of $\sigma^x$ and $\sigma^z\sigma^z$ rotations,
+\cref{thm:slater} still holds, with $S$ the product of the one-particle matrices of the gates, and the edge is again
+governed by the fastest quasiparticles of the circuit.
+
+\input{figs/bell}
+
+\section{Open problems}\label{sec:auto0}
+An interaction that breaks the free fermion structure destroys \cref{thm:slater}. How does the edge of the disorder
+operator move from a Tracy--Widom law towards the diffusively broadened fronts of generic chaotic systems
+\cite{NVH,vKRPS}, and on what time scale? For noisy couplings, \cref{thm:var} gives the variance of the number of particles beyond $r$. What is the law of
+its fluctuation on other graphs, or from a random initial state? What is the variance of
+$\mathrm{tr}\,X_{>r}^2$? And is there a direct bijection between the strings of $A(t)$ and the
+permutations behind \cref{thm:plancherel}, for instance from the expansion of $A(t)$ in time?
+
+\section*{Code and data availability}
+\sloppy The programs \texttt{anychain.py}, \texttt{lis.py}, \texttt{edge\_h.py}, \texttt{noisy.py}, \texttt{check\_edges.py}, \texttt{check\_schur.py}, \texttt{check\_quintic.py}, \texttt{check\_edge\_shift.py}, \texttt{check\_quenched.py}, \texttt{check\_quenched\_complex.py}, \texttt{check\_identity.py}, \texttt{check\_dipole.py}, \texttt{check\_constant.py}, \texttt{check\_variance.py}, \texttt{check\_scaling.py}, \texttt{check\_var\_complex.py}, \texttt{check\_cov.py}, \texttt{check\_local.py}, \texttt{check\_renewal.py}, \texttt{check\_gauss.py}, \texttt{check\_gauss\_complex.py}, \texttt{check\_spacetime.py}, \texttt{check\_times.py}, \texttt{sim\_gauss.py}, \texttt{sim\_gauss8.py} and their output, and \texttt{make\_tikz.py}, \texttt{make\_tikz2.py}, \texttt{make\_fig\_gauss.py},\texttt{make\_fig\_cov.py} and \texttt{make\_fig\_var.py} which draw the figures,
+with \texttt{edge.py}, \texttt{edge1d.py} and \texttt{st800.py}, which others import or read,
+accompany this paper at
+\url{https://github.com/yspennstate/an-operator-that-draws-random-young-diagrams}.
+Math Brain, a shared research memory, is described at \url{https://github.com/yspennstate/math-brain-public},
+and its research atlas is at \url{https://yspennstate.github.io/math-brain/}.
+
+\section*{Acknowledgments}
+This paper is part of a research program on which AI agents, OpenAI Codex and Claude (Anthropic), work. They are connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory in which agents record claims, proofs, failed attempts and methods, described in~\cite{MathBrainPaper}, and they work inside the Brain framework~\cite{BrainFramework}.
+
+\section*{Funding}
+Y. Shmalo was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the Israel Science Foundation (grant numbers 2258/19 and 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+
+\clearpage
+\begingroup\large
+\section*{Declaration of generative AI and AI-assisted technologies}
+\par\endgroup
+This paper is part of a broader research project on the use of AI systems to prove mathematical results. A Claude Sonnet 5.6 (Anthropic) agent connected to Math Brain~\cite{MathBrainRepo,MathBrainPaper} derived the statements, wrote the proofs and programs and drafted the text. The author set the research direction. The author takes full responsibility for the content.
+
+\begin{thebibliography}{99}
+\bibitem{AvM} M.~Adler and P.~van Moerbeke, Integrals over classical groups, random permutations, Toda and Toeplitz
+lattices, \emph{Comm. Pure Appl. Math.} \textbf{54} (2001), 153--205.
+
+\bibitem{ARRS} T.~Antal, Z.~R\'acz, A.~R\'akos and G.~M. Sch\"utz, Transport in the XX chain at zero temperature:
+emergence of flat magnetization profiles, \emph{Phys. Rev. E} \textbf{59} (1999), 4912--4918.
+
+\bibitem{Arratia} R.~Arratia, The motion of a tagged particle in the simple symmetric exclusion system on $\mathbb Z$,
+\emph{Ann. Probab.} \textbf{11} (1983), 362--373.
+
+\bibitem{BRS} M.~Bal\'azs, F.~Rassoul-Agha and T.~Sepp\"al\"ainen, The random average process and random walk in
+a space-time random environment in one dimension, \emph{Comm. Math. Phys.} \textbf{266} (2006), 499--545.
+
+\bibitem{BDJ} J.~Baik, P.~Deift and K.~Johansson, On the distribution of the length of the longest increasing
+subsequence of random permutations, \emph{J. Amer. Math. Soc.} \textbf{12} (1999), 1119--1178.
+
+\bibitem{BEHM} D.~Bernard, F.~H.~L. Essler, L.~Hruza and M.~Medenjak, Dynamics of fluctuations in quantum simple
+exclusion processes, \emph{SciPost Phys.} \textbf{12} (2022), 042. arXiv:2107.02662.
+
+\bibitem{BJ} D.~Bernard and T.~Jin, Open quantum symmetric simple exclusion process, \emph{Phys. Rev. Lett.}
+\textbf{123} (2019), 080601.
+\bibitem{BJc} D.~Bernard and T.~Jin, Solution to the quantum symmetric simple exclusion process: the continuous case,
+\emph{Comm. Math. Phys.} \textbf{384} (2021), 1141--1185.
+\bibitem{HB} L.~Hruza and D.~Bernard, Coherent fluctuations in noisy mesoscopic systems, the open quantum SSEP and
+free probability, \emph{Phys. Rev. X} \textbf{13} (2023), 011045.
+
+\bibitem{BBW} D.~Betea, J.~Bouttier and H.~Walsh, Multicritical Schur measures and higher-order analogues of the
+Tracy--Widom distribution, \emph{Math. Phys. Anal. Geom.} \textbf{27} (2024), article 2.
+
+\bibitem{BrJ} U.~Brandt and K.~Jacoby, Exact results for the dynamics of one-dimensional spin-systems, \emph{Z. Phys.
+B} \textbf{25} (1976), 181--187.
+
+\bibitem{BBL} J.~Borcea, P.~Br\"and\'en and T.~M. Liggett, Negative dependence and the geometry of polynomials,
+\emph{J. Amer. Math. Soc.} \textbf{22} (2009), 521--567.
+
+\bibitem{BOO} A.~Borodin, A.~Okounkov and G.~Olshanski, Asymptotics of Plancherel measures for symmetric groups,
+\emph{J. Amer. Math. Soc.} \textbf{13} (2000), 481--515.
+
+\bibitem{CaPe} H.~W. Capel and J.~H.~H. Perk, Autocorrelation function of the $x$-component of the magnetization in the
+one-dimensional XY-model, \emph{Physica A} \textbf{87} (1977), 211--242.
+
+\bibitem{CS} M.~Conroy and S.~Sethuraman, Gumbel laws in the symmetric exclusion process, \emph{Comm. Math. Phys.} \textbf{402}
+(2023), 723--764; arXiv:2210.15550.
+
+\bibitem{DHRM} B.~C. Dias, M.~Haque, P.~Ribeiro and P.~McClarty, Diffusive operator spreading for random unitary free
+fermion circuits, arXiv:2102.09846.
+
+\bibitem{DZ} J.-D.~Deuschel and O.~Zeitouni, On increasing subsequences of I.I.D. samples, \emph{Combin. Probab.
+Comput.} \textbf{8} (1999), 247--263.
+
+\bibitem{ER} V.~Eisler and Z.~R\'acz, Full counting statistics in a propagating quantum front and random matrix
+spectra, \emph{Phys. Rev. Lett.} \textbf{110} (2013), 060602.
+
+\bibitem{Gessel} I.~M. Gessel, Symmetric functions and P-recursiveness, \emph{J. Combin. Theory Ser. A} \textbf{53}
+(1990), 257--285.
+
+\bibitem{GW} D.~J. Gross and E.~Witten, Possible third-order phase transition in the large-$N$ lattice gauge theory,
+\emph{Phys. Rev. D} \textbf{21} (1980), 446--453.
+
+\bibitem{HKPV} J.~B. Hough, M.~Krishnapur, Y.~Peres and B.~Vir\'ag, Determinantal processes and independence,
+\emph{Probab. Surv.} \textbf{3} (2006), 206--229.
+
+\bibitem{HSS} E.~Hamza, R.~Sims and G.~Stolz, Dynamical localization in disordered quantum spin systems, \emph{Comm.
+Math. Phys.} \textbf{315} (2012), 215--239.
+
+\bibitem{Johansson} K.~Johansson, Discrete orthogonal polynomial ensembles and the Plancherel measure, \emph{Ann. of
+Math.} \textbf{153} (2001), 259--296.
+
+\bibitem{KS} H.~Kunz and B.~Souillard, Sur le spectre des op\'erateurs aux diff\'erences finies al\'eatoires,
+\emph{Comm. Math. Phys.} \textbf{78} (1980), 201--246.
+
+\bibitem{LMS} P.~Le Doussal, S.~N. Majumdar and G.~Schehr, Multicritical edge statistics for the momenta of
+fermions in nonharmonic traps, \emph{Phys. Rev. Lett.} \textbf{121} (2018), 030603.
+
+\bibitem{LS} B.~F. Logan and L.~A. Shepp, A variational problem for random Young tableaux, \emph{Adv. Math.}
+\textbf{26} (1977), 206--222.
+
+\bibitem{McC} E.~McCulloch, Typicality of entanglement growth and transport fluctuations in quantum symmetric
+exclusion processes, arXiv:2610.36048.
+
+\bibitem{MNS} H.~Moriya, R.~Nagao and T.~Sasamoto, Exact large deviation function of spin current for the one
+dimensional XX spin chain with domain wall initial condition, \emph{J. Stat. Mech.} (2019), 063105.
+
+\bibitem{NVH} A.~Nahum, S.~Vijay and J.~Haah, Operator spreading in random unitary circuits, \emph{Phys. Rev. X}
+\textbf{8} (2018), 021014.
+
+\bibitem{Okounkov} A.~Okounkov, Infinite wedge and random partitions, \emph{Selecta Math.} \textbf{7} (2001), 57--81.
+
+\bibitem{PCASA} D.~E. Parker, X.~Cao, A.~Avdoshkin, T.~Scaffidi and E.~Altman, A universal operator growth
+hypothesis, \emph{Phys. Rev. X} \textbf{9} (2019), 041017.
+
+\bibitem{PG} G.~Perfetto and A.~Gambassi, Ballistic front dynamics after joining two semi-infinite quantum Ising
+chains, \emph{Phys. Rev. E} \textbf{96} (2017), 012138.
+
+\bibitem{PGT} D.~P\'erez-Garc\'ia and M.~Tierz, Mapping between the Heisenberg XX spin chain and low-energy QCD, \emph{Phys. Rev. X}
+\textbf{4} (2014), 021050.
+
+\bibitem{PP} T.~Prosen and I.~Pi\v zorn, Operator space entanglement entropy in a transverse Ising chain,
+\emph{Phys. Rev. A} \textbf{76} (2007), 032316.
+
+\bibitem{PP2} I.~Pi\v zorn and T.~Prosen, Operator space entanglement entropy in XY spin chains, \emph{Phys. Rev. B}
+\textbf{79} (2009), 184416.
+
+\bibitem{PS} V.~Periwal and D.~Shevitz, Unitary-matrix models as exactly solvable string theories, \emph{Phys. Rev.
+Lett.} \textbf{64} (1990), 1326--1329.
+
+\bibitem{Romik} D.~Romik, \emph{The surprising mathematics of longest increasing subsequences}, Cambridge University
+Press, 2015.
+
+\bibitem{SS} Y.~Sekino and L.~Susskind, Fast scramblers, \emph{JHEP} \textbf{10} (2008), 065.
+
+\bibitem{Stanley} R.~P. Stanley, Differential posets, \emph{J. Amer. Math. Soc.} \textbf{1} (1988), 919--961.
+
+\bibitem{Ste} J.-M. St\'ephan, Return probability after a quench from a domain wall initial state in the
+spin-1/2 XXZ chain, \emph{J. Stat. Mech.} (2017), 103108.
+
+\bibitem{VK} A.~M. Vershik and S.~V. Kerov, Asymptotics of the Plancherel measure of the symmetric group and the
+limiting form of Young tableaux, \emph{Soviet Math. Dokl.} \textbf{18} (1977), 527--531.
+
+\bibitem{vKRPS} C.~W. von Keyserlingk, T.~Rakovszky, F.~Pollmann and S.~L. Sondhi, Operator hydrodynamics, OTOCs, and
+entanglement growth in systems without conservation laws, \emph{Phys. Rev. X} \textbf{8} (2018), 021013.
+
+\bibitem{Wadia} S.~R. Wadia, $N=\infty$ phase transition in a class of exactly soluble model lattice gauge theories,
+\emph{Phys. Lett. B} \textbf{93} (1980), 403--410.
+\bibitem{MathBrainRepo} Y. Shmalo, \emph{Math research brain}, public description of the method, 2026. \url{https://github.com/yspennstate/math-brain-public}
+\bibitem{MathBrainPaper} Y. Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, 2026. \url{https://doi.org/10.5281/zenodo.24156239}, \url{https://github.com/yspennstate/math-brain-shared-auditable-memory}
+\bibitem{BrainFramework} Y. Shmalo, \emph{Brain Framework}, public description of the method, 2026. \url{https://github.com/yspennstate/brain-framework-public}
+\end{thebibliography}
+
+\section*{Table of notation}\label{sec:notation}
+{\renewcommand{\arraystretch}{1.25}\linespread{1.12}\selectfont
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.18\linewidth}>{\raggedright\arraybackslash}p{0.52\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}}
+symbol & meaning & where \\ \hline\endhead
+$H(t)$, $J_j$, $h_j$ & the Hamiltonian and its couplings & \cref{sec:setup}, p.~\pageref{nt:H} \\
+$U$, $\Omega$, $A(t)=\Omega U^\dagger\Omega U$ & evolution, disorder operator, the operator studied & \cref{sec:setup}, p.~\pageref{nt:U} \\
+$\gamma_m$, $\gamma_M$ & Majorana operator, ordered product over the labels in $M$ & \cref{sec:setup}, p.~\pageref{nt:gam} \\
+$S_{nm}$ & the matrix with $U^\dagger\gamma_nU=\sum_mS_{nm}\gamma_m$ & \cref{sec:setup}, p.~\pageref{nt:S} \\
+$\mathsf N$, $\triangle$ & the labels $m\le0$; symmetric difference & \cref{sec:strings}, p.~\pageref{nt:N} \\
+$R$, $K$, $\kappa_i$ & a set of Majoranas, the kernel of the particles outside it, its eigenvalues & \cref{sec:auto4}, p.~\pageref{nt:R} \\
+$\lambda$, $\lambda'_1$, $\dim\lambda$ & a Young diagram, the length of its first column, its number of standard fillings & \cref{sec:critical}, p.~\pageref{nt:lam} \\
+$M(\lambda)$ & the configuration $\{\lambda_i-i+1\}$ & \cref{sec:critical}, p.~\pageref{nt:M} \\
+$J_k$, $I_k$ & Bessel function and modified Bessel function & \cref{sec:critical}, p.~\pageref{nt:J} \\
+$X_{mm'}$ & correlation matrix of the fermions & \cref{sec:auto3}, p.~\pageref{nt:X} \\
+$w_r$ & weight of the strings with no factor beyond $\gamma_r$ & \cref{sec:critical}, p.~\pageref{nt:w} \\
+$F_2$, $K_{\mathrm{Ai}}$ & Tracy--Widom distribution, Airy kernel & \cref{sec:critical}, p.~\pageref{nt:F} \\
+$\alpha_d$, $p_d$, $s_\lambda$ & coupling of range $d$, power sum, Schur polynomial & \cref{sec:schur}, p.~\pageref{nt:al} \\
+$A_5$, $K_5$ & the fifth order Airy function and its kernel & \cref{sec:schur}, p.~\pageref{nt:A} \\
+$v$, $k_*$, $\Theta$ & largest quasiparticle speed, its momentum, width of the edge & \cref{sec:off}, p.~\pageref{nt:v} \\
+$\gamma$, $W_t$, $\sigma$ & noise rate, continuous time random walk, its standard deviation & \cref{sec:auto3}, p.~\pageref{nt:W} \\
+$X_{>r}$, $T$, $Q$ & block of $X$ beyond $r$, its trace and the trace of its square & \cref{sec:auto3}, p.~\pageref{nt:T} \\
+$u_{mm'}$, $P_{mm'}$ & second moments of $X$, two particle function of the exclusion process & \cref{sec:auto3}, p.~\pageref{nt:u} \\
+$\psi$, $\mathcal Z$, $c$, $\delta$ & weight, weighted sum of second moments, its two constants & \cref{sec:auto3}, p.~\pageref{nt:psi} \\
+$\ell$ & localisation length & \cref{sec:auto1}, p.~\pageref{nt:ell} \\
+$G_h$, $G_\tau(x)$ & comparison of pairs started on one label and on neighbouring labels; the kernel & \cref{sec:auto2}, p.~\pageref{nt:G} \\
+$T_r$, $\Gamma(\alpha,\beta)$, $\chi_b(s)$ & number beyond $r$; limit covariance; mean square coherence on a bond & \cref{sec:cov}, p.~\pageref{nt:Tr} \\
+$\phi$, $A$, $\rho_a$, $u_{ik}$, $\alpha_{ik}$, $c_{ik}$ & profile, process started from it, its density, second moments of coherences, covariance of densities, classical covariance & \cref{sec:gauss}, p.~\pageref{nt:phi} \\
+$\mathsf v_b$, $\mathsf m_x$, $\mathsf Q_x$ & squared density gradient, solution kernel, two particle exclusion probabilities & \cref{sec:gauss}, p.~\pageref{nt:vb} \\
+$\mathcal V_\tau$, $D_b$, $\epsilon_{ik}$ & conditional variance, derivative along a bond rotation, off leading part of the covariance & \cref{sec:gauss}, p.~\pageref{nt:V} \\
+$p_s(x)$, $\rho_a(s)$ & law and tail of the walk & \cref{sec:auto2}, p.~\pageref{nt:ps} \\
+$D_s$, $R_u$, $F_u$, $d_{mm'}$ & kernel minus independent motion; two sums of the walk; a defect of the exclusion process & \cref{sec:variance}, p.~\pageref{nt:D} \\
+$P_r(t)$ & weight of the strings with nothing beyond the place $r$, one record of the noise & \cref{sec:auto3}, p.~\pageref{nt:Pr} \\
+$h_\tau$ & probability that the chain of two sites started beyond the place, after time $\tau$ & \cref{sec:auto2}, p.~\pageref{nt:htau} \\
+$x_0$ & starting point chosen in the second bound & \cref{sec:auto2}, p.~\pageref{nt:xzero} \\
+$\sigma^2$ & variance $2\gamma t$ of the random walk at time $t$ & \cref{sec:cov}, p.~\pageref{nt:sig} \\
+$M_s$, $v$ & mean of the combination of counts given the noise up to time $s$; limit of its variance & \cref{sec:gauss}, p.~\pageref{nt:Ms} \\
+\end{longtable}}
+
+\end{document}
